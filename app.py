@@ -6,12 +6,14 @@ load_dotenv()
 
 from flask import Flask
 from controllers.InstituicoesEnsinoController import instituicao_bp
+from controllers.CursosController import cursos_bp
 from helpers.database import close_conn
 
 
 app = Flask(__name__)
 app.teardown_appcontext(close_conn)
 app.register_blueprint(instituicao_bp)
+app.register_blueprint(cursos_bp)
 
 
 @app.route("/")

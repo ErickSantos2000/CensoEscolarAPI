@@ -1,25 +1,28 @@
 from flask import Blueprint, request
 from marshmallow import ValidationError
+from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
 
 instituicao_bp = Blueprint("instituicoesensino", __name__)
 
 instituicaoEnsinoService = InstituicaoEnsinoService()
+paginacao_schema = PaginacaoSchema()
 
 
 @instituicao_bp.get("/instituicoesensino")
 def getAllInstituicoes():
-    pagina = request.args.get("pagina", 1, type=int)
-    limite = request.args.get("limite", 10, type=int)
+    try:
+        parametros = paginacao_schema.load(request.args.to_dict())
+    except ValidationError as err:
+        return {
+            "erro": "Parâmetros de paginação inválidos",
+            "campos": err.messages
+        }, 400
 
-    # rejeita valores menores ou igual a zero
-    if pagina < 1 or limite < 1:
-        return {"erro": "pagina e limite devem ser maiores que 0"}, 400
-
-    # limita o numero de paginas
-    limite = min(limite, 100)
-
-    insituicoesEnsinoReponse = instituicaoEnsinoService.get_all(pagina, limite)
+    insituicoesEnsinoReponse = instituicaoEnsinoService.get_all(
+        parametros["pagina"],
+        parametros["limite"]
+    )
 
     return insituicoesEnsinoReponse, 200
 
