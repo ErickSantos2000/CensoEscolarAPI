@@ -1,5 +1,6 @@
 import math
 
+from mapper.CursoMapper import CursoMapper
 from repository.CursoRepository import CursoRepository
 from schema.CursoSchema import CursoSchema
 
@@ -7,71 +8,83 @@ from schema.CursoSchema import CursoSchema
 class CursoService:
 
     def __init__(self):
-        self.repository = CursoRepository()
         self.cursos_schema = CursoSchema()
+        self.curso_mapper = CursoMapper()
+        self.repository = CursoRepository()
 
-    def get_all(self, id_instituicao, pagina, limite):
-        instituicao = self.repository.getByIdInstituicao(id_instituicao)
-        if instituicao is None:
-            return None
+    def get_all(self, pagina, limite):
+        lista_cursos = []
 
         offset = (pagina - 1) * limite
-        dataset = self.repository.getAllCursos(
-            id_instituicao,
-            limite,
-            offset
-        )
-        total = self.repository.countCursos(id_instituicao)
 
-        cursos = self.cursos_schema.dump(dataset, many=True)
+        dataset = self.repository.get_all_cursos(limite, offset)
+        total = self.repository.count_cursos()
+
+        # percorre cada linha da tupla retornada pelo dataset
+        for row in dataset:
+            curso = self.curso_mapper.to_entity(row)
+            lista_cursos.append(curso)
+
+        # converte e monta a lista de resposta com todos os cursos do banco
+        cursos_response = self.cursos_schema.dump(lista_cursos, many=True)
 
         return {
-            "instituicao_id": id_instituicao,
             "pagina": pagina,
             "limite": limite,
             "total": total,
             "total_paginas": math.ceil(total / limite),
-            "cursos": cursos
+            "dados": cursos_response
         }
 
-    def get_by_id(self, id_instituicao, id):
-        if self.repository.getByIdInstituicao(id_instituicao) is None:
-            return None
+    def get_by_id(self, id):
+        row = self.repository.get_by_id_cursos(id)
 
-        row = self.repository.getByIdCurso(id_instituicao, id)
+        # retorna None quando não encontra (o controller devolve o 404)
         if row is None:
             return None
 
-        return self.cursos_schema.dump(row)
+        curso = self.curso_mapper.to_entity(row)
 
-    def create(self, id_instituicao, json_data):
-        if self.repository.getByIdInstituicao(id_instituicao) is None:
-            return None
+        curso_response = self.cursos_schema.dump(curso)
 
+        return curso_response
+
+    def create(self, json_data):
+        # valida os dados (pode lançar ValidationError, tratado no controller)
         data = self.cursos_schema.load(json_data)
-        row = self.repository.postCurso(id_instituicao, data)
-        return self.cursos_schema.dump(row)
 
-    def update(self, id_instituicao, id, json_data):
-        if self.repository.getByIdInstituicao(id_instituicao) is None:
-            return None
+        row = self.repository.post_cursos(data)
 
+        curso = self.curso_mapper.to_entity(row)
+
+        curso_response = self.cursos_schema.dump(curso)
+
+        return curso_response
+
+    def update(self, id, json_data):
+        # valida os dados (pode lançar ValidationError, tratado no controller)
         data = self.cursos_schema.load(json_data)
-        row = self.repository.putCurso(id_instituicao, id, data)
+
+        row = self.repository.put_cursos(id, data)
+
+        # retorna None quando não encontra (o controller devolve o 404)
         if row is None:
             return None
 
-        return self.cursos_schema.dump(row)
+        curso = self.curso_mapper.to_entity(row)
 
-    def delete(self, id_instituicao, id):
-        if self.repository.getByIdInstituicao(id_instituicao) is None:
-            return None
+        curso_response = self.cursos_schema.dump(curso)
 
-        row = self.repository.deleteCurso(id_instituicao, id)
+        return curso_response
+
+    def delete(self, id):
+        row = self.repository.delete_cursos(id)
+
         if row is None:
             return None
 
-        return {
-            "sucesso": True,
-            "curso": self.cursos_schema.dump(row)
-        }
+        # com dict_row as colunas são acessadas pelo nome
+        nome = row["no_curso_educ_profissional"]
+        ativo = row["ativo"]
+
+        return {"sucesso": True, "no_curso_educ_profissional": nome, "ativo": ativo}

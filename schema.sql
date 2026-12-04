@@ -19,7 +19,18 @@ CREATE TABLE IF NOT EXISTS tb_instituicao_ensino (
     ativo INTEGER NOT NULL DEFAULT 1
 );
 
--- entidade associativa para relacionar cursos e instituições de ensinow
+-- Cursos (dados que se repetem no CSV, sem duplicação)
+CREATE TABLE IF NOT EXISTS tb_curso (
+    id SERIAL PRIMARY KEY,
+    co_curso_educ_profissional INTEGER NOT NULL UNIQUE,
+    no_curso_educ_profissional TEXT NOT NULL,
+    id_area_curso_profissional INTEGER NOT NULL,
+    no_area_curso_profissional TEXT NOT NULL,
+    created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ativo INTEGER NOT NULL DEFAULT 1
+);
+
+-- Entidade associativa (muitos para muitos)
 CREATE TABLE IF NOT EXISTS tb_instituicao_curso (
     id SERIAL PRIMARY KEY,
     id_instituicao INTEGER NOT NULL,
@@ -48,5 +59,15 @@ CREATE TABLE IF NOT EXISTS tb_instituicao_curso (
     qt_mat_curso_tec_eja INTEGER NOT NULL DEFAULT 0,
 
     created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    ativo INTEGER NOT NULL DEFAULT 1
+    ativo INTEGER NOT NULL DEFAULT 1,
+
+    CONSTRAINT fk_ic_instituicao
+        FOREIGN KEY (id_instituicao) REFERENCES tb_instituicao_ensino (id),
+    CONSTRAINT fk_ic_curso
+        FOREIGN KEY (id_curso) REFERENCES tb_curso (id),
+    CONSTRAINT uq_ic_instituicao_curso_ano
+        UNIQUE (id_instituicao, id_curso, nu_ano_censo)
 );
+
+-- Índices nas chaves estrangeiras (o UNIQUE acima já cobre id_instituicao)
+CREATE INDEX IF NOT EXISTS idx_ic_curso ON tb_instituicao_curso (id_curso);

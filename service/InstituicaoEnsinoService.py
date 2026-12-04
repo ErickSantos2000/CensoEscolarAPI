@@ -1,83 +1,84 @@
-from schema.InstituicaoEnsinoSchema import InstituicaoEnsinoSchema
+import math
+
 from mapper.InstituicaoEnsinoMapper import InstituicaoEnsinoMapper
 from repository.InstituicaoEscolarRepository import InstituicaoEnsinoRepository
-import math
+from schema.InstituicaoEnsinoSchema import InstituicaoEnsinoSchema
 
 
 class InstituicaoEnsinoService:
 
     def __init__(self):
         self.instituicoes_schema = InstituicaoEnsinoSchema()
-        self.instituicaoEnsinoMapper = InstituicaoEnsinoMapper()
+        self.instituicao_ensino_mapper = InstituicaoEnsinoMapper()
         self.repository = InstituicaoEnsinoRepository()
 
     def get_all(self, pagina, limite):
-        listaIntuicoesEnsino = []
+        lista_instituicoes_ensino = []
 
         offset = (pagina - 1) * limite
 
-        dataset = self.repository.getAllInstituicoes(limite, offset)
-        total = self.repository.countInstituicoes()
+        dataset = self.repository.get_all_instituicoes(limite, offset)
+        total = self.repository.count_instituicoes()
 
         # percorre cada linha da tupla retornada pelo dataset
         for row in dataset:
-            instituicaoEnsino = self.instituicaoEnsinoMapper.to_entity(row)
-            listaIntuicoesEnsino.append(instituicaoEnsino)
+            instituicao_ensino = self.instituicao_ensino_mapper.to_entity(row)
+            lista_instituicoes_ensino.append(instituicao_ensino)
 
-        # converte e monta a lista de resposta com todas as inttuições de ensino do banco
-        insituicoesEnsinoReponse = self.instituicoes_schema.dump(listaIntuicoesEnsino, many=True)
+        # converte e monta a lista de resposta com todas as instituições de ensino do banco
+        instituicoes_ensino_response = self.instituicoes_schema.dump(lista_instituicoes_ensino, many=True)
 
         return {
             "pagina": pagina,
             "limite": limite,
             "total": total,
             "total_paginas": math.ceil(total / limite),
-            "dados": insituicoesEnsinoReponse
+            "dados": instituicoes_ensino_response
         }
 
     def get_by_id(self, id):
-        row = self.repository.getByIdIntituicoes(id)
+        row = self.repository.get_by_id_instituicoes(id)
 
         # retorna None quando não encontra (o controller devolve o 404)
         if row is None:
             return None
 
-        instituicaoEnsino = self.instituicaoEnsinoMapper.to_entity(row)
+        instituicao_ensino = self.instituicao_ensino_mapper.to_entity(row)
 
-        insituicaoEnsinoReponse = self.instituicoes_schema.dump(instituicaoEnsino)
+        instituicao_ensino_response = self.instituicoes_schema.dump(instituicao_ensino)
 
-        return insituicaoEnsinoReponse
+        return instituicao_ensino_response
 
     def create(self, json_data):
         # valida os dados (pode lançar ValidationError, tratado no controller)
         data = self.instituicoes_schema.load(json_data)
 
-        row = self.repository.postInstituicoes(data)
+        row = self.repository.post_instituicoes(data)
 
-        instituicaoEnsino = self.instituicaoEnsinoMapper.to_entity(row)
+        instituicao_ensino = self.instituicao_ensino_mapper.to_entity(row)
 
-        insituicaoEnsinoReponse = self.instituicoes_schema.dump(instituicaoEnsino)
+        instituicao_ensino_response = self.instituicoes_schema.dump(instituicao_ensino)
 
-        return insituicaoEnsinoReponse
+        return instituicao_ensino_response
 
     def update(self, id, json_data):
         # valida os dados (pode lançar ValidationError, tratado no controller)
         data = self.instituicoes_schema.load(json_data)
 
-        row = self.repository.putInstituicoes(id, data)
+        row = self.repository.put_instituicoes(id, data)
 
         # retorna None quando não encontra (o controller devolve o 404)
         if row is None:
             return None
 
-        instituicaoEnsino = self.instituicaoEnsinoMapper.to_entity(row)
+        instituicao_ensino = self.instituicao_ensino_mapper.to_entity(row)
 
-        instituicoesEnsinoResponse = self.instituicoes_schema.dump(instituicaoEnsino)
+        instituicao_ensino_response = self.instituicoes_schema.dump(instituicao_ensino)
 
-        return instituicoesEnsinoResponse
+        return instituicao_ensino_response
 
     def delete(self, id):
-        row = self.repository.deleteInstituicoes(id)
+        row = self.repository.delete_instituicoes(id)
 
         if row is None:
             return None

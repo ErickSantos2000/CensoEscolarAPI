@@ -1,16 +1,17 @@
 from flask import Blueprint, request
 from marshmallow import ValidationError
+
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
 
 instituicao_bp = Blueprint("instituicoesensino", __name__)
 
-instituicaoEnsinoService = InstituicaoEnsinoService()
+instituicao_ensino_service = InstituicaoEnsinoService()
 paginacao_schema = PaginacaoSchema()
 
 
 @instituicao_bp.get("/instituicoesensino")
-def getAllInstituicoes():
+def get_all_instituicoes():
     try:
         parametros = paginacao_schema.load(request.args.to_dict())
     except ValidationError as err:
@@ -19,30 +20,30 @@ def getAllInstituicoes():
             "campos": err.messages
         }, 400
 
-    insituicoesEnsinoReponse = instituicaoEnsinoService.get_all(
+    instituicoes_ensino_response = instituicao_ensino_service.get_all(
         parametros["pagina"],
         parametros["limite"]
     )
 
-    return insituicoesEnsinoReponse, 200
+    return instituicoes_ensino_response, 200
 
 
 @instituicao_bp.get("/instituicoesensino/<int:id>")
-def getByIdIntituicoes(id):
-    insituicaoEnsinoReponse = instituicaoEnsinoService.get_by_id(id)
+def get_by_id_instituicoes(id):
+    instituicao_ensino_response = instituicao_ensino_service.get_by_id(id)
 
-    if insituicaoEnsinoReponse is None:
-        return "intituição não encontrada", 404
+    if instituicao_ensino_response is None:
+        return "instituição não encontrada", 404
 
-    return insituicaoEnsinoReponse, 200
+    return instituicao_ensino_response, 200
 
 
 @instituicao_bp.post("/instituicoesensino")
-def postInstituicoes():
+def post_instituicoes():
     # Entrada do dado em Json.
     # Validação.
     try:
-        insituicaoEnsinoReponse = instituicaoEnsinoService.create(request.get_json())
+        instituicao_ensino_response = instituicao_ensino_service.create(request.get_json())
     except ValidationError as err:
         return {
             "erro": "Dados inválidos",
@@ -51,15 +52,15 @@ def postInstituicoes():
 
     # Retorno.
     # Dado de entrada com identificador.
-    return insituicaoEnsinoReponse, 201
+    return instituicao_ensino_response, 201
 
 
 @instituicao_bp.put("/instituicoesensino/<int:id>")
-def putInstituicoes(id):
+def put_instituicoes(id):
     try:
-        instituicoesEnsinoResponse = instituicaoEnsinoService.update(id, request.get_json())
+        instituicao_ensino_response = instituicao_ensino_service.update(id, request.get_json())
 
-        if instituicoesEnsinoResponse is None:
+        if instituicao_ensino_response is None:
             return {"erro": "Instituição não encontrada"}, 404
 
     except ValidationError as err:
@@ -68,12 +69,12 @@ def putInstituicoes(id):
             "campos": err.messages
         }, 400
 
-    return instituicoesEnsinoResponse, 200
+    return instituicao_ensino_response, 200
 
 
 @instituicao_bp.delete("/instituicoesensino/<int:id>")
-def deleteInstituicoes(id):
-    resposta = instituicaoEnsinoService.delete(id)
+def delete_instituicoes(id):
+    resposta = instituicao_ensino_service.delete(id)
 
     if resposta is None:
         return {"erro": "Instituição não encontrada"}, 404

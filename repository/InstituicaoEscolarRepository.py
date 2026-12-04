@@ -4,7 +4,7 @@ from helpers.database import get_conn
 class InstituicaoEnsinoRepository:
 
     # a função recebe limit(quantidade de registros) e offset (quantidade de registros a pular)
-    def getAllInstituicoes(self, limit, offset):
+    def get_all_instituicoes(self, limit, offset):
         conn = get_conn()
         cursor = conn.cursor()
 
@@ -17,7 +17,7 @@ class InstituicaoEnsinoRepository:
 
         return datasets
 
-    def countInstituicoes(self):
+    def count_instituicoes(self):
         conn = get_conn()
         cursor = conn.cursor()
 
@@ -26,7 +26,7 @@ class InstituicaoEnsinoRepository:
 
         return cursor.fetchone()["total"]
 
-    def getByIdIntituicoes(self, id):
+    def get_by_id_instituicoes(self, id):
         conn = get_conn()
         cursor = conn.cursor()
 
@@ -39,13 +39,12 @@ class InstituicaoEnsinoRepository:
 
         return row
 
-    def postInstituicoes(self, data):
+    def post_instituicoes(self, data):
         conn = get_conn()
         cursor = conn.cursor()
 
         # insere os dados
-        (cursor.execute
-         ('''
+        cursor.execute('''
             INSERT INTO tb_instituicao_ensino 
             (no_entidade, co_entidade, no_uf, sg_uf, co_uf, no_municipio, co_municipio, 
              nu_ano_censo, qt_mat_bas, qt_mat_inf, qt_mat_fund, qt_mat_med, qt_mat_prof, qt_mat_eja, qt_mat_esp) 
@@ -57,7 +56,7 @@ class InstituicaoEnsinoRepository:
             data.get("co_municipio"), data.get("nu_ano_censo"), data.get("qt_mat_bas"),
             data.get("qt_mat_inf"), data.get("qt_mat_fund"), data.get("qt_mat_med"),
             data.get("qt_mat_prof"), data.get("qt_mat_eja"), data.get("qt_mat_esp")
-        )))
+        ))
 
         row = cursor.fetchone()
 
@@ -65,7 +64,7 @@ class InstituicaoEnsinoRepository:
 
         return row
 
-    def putInstituicoes(self, id, data):
+    def put_instituicoes(self, id, data):
         conn = get_conn()
         cursor = conn.cursor()
 
@@ -94,7 +93,7 @@ class InstituicaoEnsinoRepository:
 
         return row
 
-    def deleteInstituicoes(self, id):
+    def delete_instituicoes(self, id):
         conn = get_conn()
         cursor = conn.cursor()
 

@@ -1,6 +1,4 @@
-
-
-class InstituicaoEnsino():
+class InstituicaoEnsino:
     def __init__(
         self,
         no_entidade,
@@ -19,8 +17,8 @@ class InstituicaoEnsino():
         qt_mat_eja,
         qt_mat_esp,
         id=None,
-        created = None,
-        ativo = 1
+        created=None,
+        ativo=1
     ):
         self.id = id
         self.no_entidade = no_entidade
@@ -41,8 +39,5 @@ class InstituicaoEnsino():
         self.created = created
         self.ativo = ativo
 
-    def toDict(self):
+    def to_dict(self):
         return {"no_entidade": self.no_entidade, "co_entidade": self.co_entidade, "qt_mat_bas": self.qt_mat_bas}
-
-
-
