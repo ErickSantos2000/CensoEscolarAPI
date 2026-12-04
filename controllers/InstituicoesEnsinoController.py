@@ -4,13 +4,13 @@ from marshmallow import ValidationError
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
 
-instituicao_bp = Blueprint("instituicoesensino", __name__)
+instituicao_bp = Blueprint("instituicoesensino", __name__, url_prefix="/instituicoesensino")
 
 instituicao_ensino_service = InstituicaoEnsinoService()
 paginacao_schema = PaginacaoSchema()
 
 
-@instituicao_bp.get("/instituicoesensino")
+@instituicao_bp.get("")
 def get_all_instituicoes():
     try:
         parametros = paginacao_schema.load(request.args.to_dict())
@@ -28,7 +28,7 @@ def get_all_instituicoes():
     return instituicoes_ensino_response, 200
 
 
-@instituicao_bp.get("/instituicoesensino/<int:id>")
+@instituicao_bp.get("/<int:id>")
 def get_by_id_instituicoes(id):
     instituicao_ensino_response = instituicao_ensino_service.get_by_id(id)
 
@@ -38,7 +38,7 @@ def get_by_id_instituicoes(id):
     return instituicao_ensino_response, 200
 
 
-@instituicao_bp.post("/instituicoesensino")
+@instituicao_bp.post("")
 def post_instituicoes():
     # Entrada do dado em Json.
     # Validação.
@@ -55,7 +55,7 @@ def post_instituicoes():
     return instituicao_ensino_response, 201
 
 
-@instituicao_bp.put("/instituicoesensino/<int:id>")
+@instituicao_bp.put("/<int:id>")
 def put_instituicoes(id):
     try:
         instituicao_ensino_response = instituicao_ensino_service.update(id, request.get_json())
@@ -72,7 +72,7 @@ def put_instituicoes(id):
     return instituicao_ensino_response, 200
 
 
-@instituicao_bp.delete("/instituicoesensino/<int:id>")
+@instituicao_bp.delete("/<int:id>")
 def delete_instituicoes(id):
     resposta = instituicao_ensino_service.delete(id)
 
