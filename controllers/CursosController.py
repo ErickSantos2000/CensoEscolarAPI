@@ -4,14 +4,14 @@ from marshmallow import ValidationError
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.CursoService import CursoService
 
+curso_bp = Blueprint("curso", __name__)
 
-cursos_bp = Blueprint("cursos", __name__)
 curso_service = CursoService()
 paginacao_schema = PaginacaoSchema()
 
 
-@cursos_bp.get("/instituicoesensino/<int:id>/cursos")
-def getCursosInstituicao(id):
+@curso_bp.get("/cursos")
+def get_all_cursos():
     try:
         parametros = paginacao_schema.load(request.args.to_dict())
     except ValidationError as err:
@@ -20,63 +20,58 @@ def getCursosInstituicao(id):
             "campos": err.messages
         }, 400
 
-    cursos = curso_service.get_all(
-        id,
+    cursos_response = curso_service.get_all(
         parametros["pagina"],
         parametros["limite"]
     )
 
-    if cursos is None:
-        return {"erro": "Instituição não encontrada"}, 404
-
-    return cursos, 200
+    return cursos_response, 200
 
 
-@cursos_bp.get("/instituicoesensino/<int:id>/cursos/<int:curso_id>")
-def getCursoInstituicao(id, curso_id):
-    curso = curso_service.get_by_id(id, curso_id)
-    if curso is None:
-        return {"erro": "Instituição ou curso não encontrado"}, 404
+@curso_bp.get("/cursos/<int:id>")
+def get_by_id_cursos(id):
+    curso_response = curso_service.get_by_id(id)
 
-    return curso, 200
+    if curso_response is None:
+        return {"erro": "Curso não encontrado"}, 404
+
+    return curso_response, 200
 
 
-@cursos_bp.post("/instituicoesensino/<int:id>/cursos")
-def postCursoInstituicao(id):
+@curso_bp.post("/cursos")
+def post_cursos():
     try:
-        curso = curso_service.create(id, request.get_json())
+        curso_response = curso_service.create(request.get_json())
     except ValidationError as err:
         return {
             "erro": "Dados inválidos",
             "campos": err.messages
         }, 400
 
-    if curso is None:
-        return {"erro": "Instituição não encontrada"}, 404
-
-    return curso, 201
+    return curso_response, 201
 
 
-@cursos_bp.put("/instituicoesensino/<int:id>/cursos/<int:curso_id>")
-def putCursoInstituicao(id, curso_id):
+@curso_bp.put("/cursos/<int:id>")
+def put_cursos(id):
     try:
-        curso = curso_service.update(id, curso_id, request.get_json())
+        curso_response = curso_service.update(id, request.get_json())
     except ValidationError as err:
         return {
             "erro": "Dados inválidos",
             "campos": err.messages
         }, 400
 
-    if curso is None:
-        return {"erro": "Instituição ou curso não encontrado"}, 404
+    if curso_response is None:
+        return {"erro": "Curso não encontrado"}, 404
 
-    return curso, 200
+    return curso_response, 200
 
 
-@cursos_bp.delete("/instituicoesensino/<int:id>/cursos/<int:curso_id>")
-def deleteCursoInstituicao(id, curso_id):
-    resposta = curso_service.delete(id, curso_id)
+@curso_bp.delete("/cursos/<int:id>")
+def delete_cursos(id):
+    resposta = curso_service.delete(id)
+
     if resposta is None:
-        return {"erro": "Instituição ou curso não encontrado"}, 404
+        return {"erro": "Curso não encontrado"}, 404
 
     return resposta, 200
