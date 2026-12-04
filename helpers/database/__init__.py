@@ -2,6 +2,7 @@ import os
 
 import psycopg
 from psycopg.rows import dict_row
+from helpers.application import app
 from flask import g
 
 def get_conn():
@@ -19,6 +20,8 @@ def get_conn():
     return g.db
 
 
+
+@app.teardown_appcontext
 def close_conn(exception):
     db = g.pop("db", None)
     if db is not None:
