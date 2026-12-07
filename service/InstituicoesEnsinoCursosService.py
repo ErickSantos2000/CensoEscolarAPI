@@ -25,6 +25,5 @@ class InstituicaoEnsinoCursosService:
         return {
             "id_instituicao": instituicao["id"],
             "co_entidade": instituicao["co_entidade"],
-            "ano_censo": instituicao["nu_ano_censo"],
             "dados": self.repository.get_cursos_instituicao(instituicao["id"]),
         }

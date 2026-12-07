@@ -26,7 +26,6 @@ class InstituicaoCursoRepository:
             """
             SELECT ic.id AS id_vinculo,
                    ic.id_instituicao,
-                   ie.nu_ano_censo,
                    ic.id_curso,
                    c.co_curso_educ_profissional,
                    c.no_curso_educ_profissional,

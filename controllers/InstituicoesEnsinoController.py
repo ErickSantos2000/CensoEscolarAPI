@@ -1,82 +1,68 @@
-from flask import Blueprint, request
+from flask import request
+from flask_restful import Resource
 from marshmallow import ValidationError
 
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
 
-instituicao_bp = Blueprint("instituicoesensino", __name__, url_prefix="/instituicoesensino")
 
-instituicao_ensino_service = InstituicaoEnsinoService()
-paginacao_schema = PaginacaoSchema()
+class InstituicoesResource(Resource):
+    def __init__(self):
+        self.service = InstituicaoEnsinoService()
+        self.paginacao_schema = PaginacaoSchema()
 
+    def get(self):
+        try:
+            parametros = self.paginacao_schema.load(request.args.to_dict())
+        except ValidationError as err:
+            return {
+                "erro": "Parâmetros de paginação inválidos",
+                "campos": err.messages,
+            }, 400
 
-@instituicao_bp.get("")
-def get_all_instituicoes():
-    try:
-        parametros = paginacao_schema.load(request.args.to_dict())
-    except ValidationError as err:
-        return {
-            "erro": "Parâmetros de paginação inválidos",
-            "campos": err.messages
-        }, 400
+        resposta = self.service.get_all(
+            parametros["pagina"],
+            parametros["limite"],
+        )
+        return resposta, 200
 
-    instituicoes_ensino_response = instituicao_ensino_service.get_all(
-        parametros["pagina"],
-        parametros["limite"]
-    )
+    def post(self):
+        try:
+            resposta = self.service.create(request.get_json())
+        except ValidationError as err:
+            return {
+                "erro": "Dados inválidos",
+                "campos": err.messages,
+            }, 400
 
-    return instituicoes_ensino_response, 200
-
-
-@instituicao_bp.get("/<int:id>")
-def get_by_id_instituicoes(id):
-    instituicao_ensino_response = instituicao_ensino_service.get_by_id(id)
-
-    if instituicao_ensino_response is None:
-        return "instituição não encontrada", 404
-
-    return instituicao_ensino_response, 200
-
-
-@instituicao_bp.post("")
-def post_instituicoes():
-    # Entrada do dado em Json.
-    # Validação.
-    try:
-        instituicao_ensino_response = instituicao_ensino_service.create(request.get_json())
-    except ValidationError as err:
-        return {
-            "erro": "Dados inválidos",
-            "campos": err.messages
-        }, 400
-
-    # Retorno.
-    # Dado de entrada com identificador.
-    return instituicao_ensino_response, 201
+        return resposta, 201
 
 
-@instituicao_bp.put("/<int:id>")
-def put_instituicoes(id):
-    try:
-        instituicao_ensino_response = instituicao_ensino_service.update(id, request.get_json())
+class InstituicaoResource(Resource):
+    def __init__(self):
+        self.service = InstituicaoEnsinoService()
 
-        if instituicao_ensino_response is None:
+    def get(self, id):
+        resposta = self.service.get_by_id(id)
+        if resposta is None:
+            return "instituição não encontrada", 404
+        return resposta, 200
+
+    def put(self, id):
+        try:
+            resposta = self.service.update(id, request.get_json())
+        except ValidationError as err:
+            return {
+                "erro": "Dados inválidos",
+                "campos": err.messages,
+            }, 400
+
+        if resposta is None:
             return {"erro": "Instituição não encontrada"}, 404
+        return resposta, 200
 
-    except ValidationError as err:
-        return {
-            "erro": "Dados inválidos",
-            "campos": err.messages
-        }, 400
-
-    return instituicao_ensino_response, 200
-
-
-@instituicao_bp.delete("/<int:id>")
-def delete_instituicoes(id):
-    resposta = instituicao_ensino_service.delete(id)
-
-    if resposta is None:
-        return {"erro": "Instituição não encontrada"}, 404
-
-    return resposta, 200
+    def delete(self, id):
+        resposta = self.service.delete(id)
+        if resposta is None:
+            return {"erro": "Instituição não encontrada"}, 404
+        return resposta, 200
