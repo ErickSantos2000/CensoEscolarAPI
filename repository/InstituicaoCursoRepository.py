@@ -1,5 +1,3 @@
-from doctest import set_unittest_reportflags
-
 from helpers.database import get_conn
 
 class InstituicaoCursoRepository:
@@ -19,7 +17,6 @@ class InstituicaoCursoRepository:
         )
 
         return cursor.fetchone() is not None
-
 
     def get_cursos_instituicao(self, id_instituicao):
         conn = get_conn()

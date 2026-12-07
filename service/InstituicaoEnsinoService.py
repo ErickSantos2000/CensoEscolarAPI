@@ -49,6 +49,16 @@ class InstituicaoEnsinoService:
 
         return instituicao_ensino_response
 
+    def get_by_co_entidade(self, co_entidade):
+        row = self.repository.get_by_co_entidade_instituicoes(co_entidade)
+
+        if row is None:
+            return None
+
+        instituicao_ensino = self.instituicao_ensino_mapper.to_entity(row)
+
+        return self.instituicoes_schema.dump(instituicao_ensino)
+
     def create(self, json_data):
         # valida os dados (pode lançar ValidationError, tratado no controller)
         data = self.instituicoes_schema.load(json_data)

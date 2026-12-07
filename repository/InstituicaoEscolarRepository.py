@@ -39,6 +39,21 @@ class InstituicaoEnsinoRepository:
 
         return row
 
+    def get_by_co_entidade_instituicoes(self, co_entidade):
+        conn = get_conn()
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM tb_instituicao_ensino
+            WHERE co_entidade = %s AND ativo = 1
+            """,
+            (co_entidade,),
+        )
+
+        return cursor.fetchone()
+
     def post_instituicoes(self, data):
         conn = get_conn()
         cursor = conn.cursor()
