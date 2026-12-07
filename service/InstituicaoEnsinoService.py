@@ -1,7 +1,7 @@
 import math
 
 from mapper.InstituicaoEnsinoMapper import InstituicaoEnsinoMapper
-from repository.InstituicaoEscolarRepository import InstituicaoEnsinoRepository
+from repository.InstituicaoEnsinoRepository import InstituicaoEnsinoRepository
 from schema.InstituicaoEnsinoSchema import InstituicaoEnsinoSchema
 
 
