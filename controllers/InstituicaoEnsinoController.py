@@ -1,6 +1,7 @@
 from flask import request
 from flask_restful import Resource
 from marshmallow import ValidationError
+from psycopg.errors import UniqueViolation
 
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
@@ -34,6 +35,8 @@ class InstituicoesResource(Resource):
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
+        except UniqueViolation:
+            return {"erro": "Já existe uma instituição com esse código de entidade"}, 409
 
         return resposta, 201
 
@@ -56,6 +59,8 @@ class InstituicaoResource(Resource):
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
+        except UniqueViolation:
+            return {"erro": "Já existe uma instituição com esse código de entidade"}, 409
 
         if resposta is None:
             return {"erro": "Instituição não encontrada"}, 404
