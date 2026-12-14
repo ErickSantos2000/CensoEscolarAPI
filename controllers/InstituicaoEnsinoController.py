@@ -1,13 +1,17 @@
 from flask import current_app, request
 from flask_restful import Resource
 from marshmallow import ValidationError
-from sqlalchemy.exc import SQLAlchemyError as DatabaseError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError as DatabaseError
 
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
 
-MSG_CONEXAO = {"mensagem": "Problema ao estabelecer a conexão"}
-MSG_NAO_ENCONTRADA = {"erro": "Instituição não encontrada"}
+
+def _is_unique_violation(error):
+    original_error = error.orig
+    if getattr(original_error, "sqlstate", None) == "23505":
+        return True
+    return "unique constraint failed" in str(original_error).lower()
 
 
 class InstituicoesResource(Resource):
@@ -37,7 +41,7 @@ class InstituicoesResource(Resource):
             return resposta, 200
         except DatabaseError:
             current_app.logger.exception("Erro ao listar instituições de ensino")
-            return MSG_CONEXAO, 500
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
     def post(self):
         try:
@@ -49,9 +53,16 @@ class InstituicoesResource(Resource):
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
+        except IntegrityError as err:
+            if _is_unique_violation(err):
+                return {
+                    "erro": "Já existe uma instituição de ensino com esse código de entidade"
+                }, 409
+            current_app.logger.exception("Erro ao cadastrar instituição de ensino")
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
         except DatabaseError:
             current_app.logger.exception("Erro ao cadastrar instituição de ensino")
-            return MSG_CONEXAO, 500
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
 
 class InstituicaoResource(Resource):
@@ -64,10 +75,10 @@ class InstituicaoResource(Resource):
             resposta = self.service.get_by_id(id)
         except DatabaseError:
             current_app.logger.exception("Erro ao consultar instituição de ensino")
-            return MSG_CONEXAO, 500
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
         if resposta is None:
-            return MSG_NAO_ENCONTRADA, 404
+            return {"erro": "Instituição não encontrada"}, 404
         return resposta, 200
 
     def put(self, id):
@@ -79,12 +90,19 @@ class InstituicaoResource(Resource):
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
+        except IntegrityError as err:
+            if _is_unique_violation(err):
+                return {
+                    "erro": "Já existe uma instituição de ensino com esse código de entidade"
+                }, 409
+            current_app.logger.exception("Erro ao atualizar instituição de ensino")
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
         except DatabaseError:
             current_app.logger.exception("Erro ao atualizar instituição de ensino")
-            return MSG_CONEXAO, 500
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
         if resposta is None:
-            return MSG_NAO_ENCONTRADA, 404
+            return {"erro": "Instituição não encontrada"}, 404
         return resposta, 200
 
     def delete(self, id):
@@ -93,8 +111,8 @@ class InstituicaoResource(Resource):
             resposta = self.service.delete(id)
         except DatabaseError:
             current_app.logger.exception("Erro ao remover instituição de ensino")
-            return MSG_CONEXAO, 500
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
         if resposta is None:
-            return MSG_NAO_ENCONTRADA, 404
+            return {"erro": "Instituição não encontrada"}, 404
         return resposta, 200
