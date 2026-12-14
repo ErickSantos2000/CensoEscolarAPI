@@ -1,6 +1,6 @@
 CensoEscolarData
 
-Link para o repositório do projeto:https://github.com/ErickSantos2000/CensoEscolarData/tree/postgres
+Link para o repositório do projeto:https://github.com/ErickSantos2000/CensoEscolarData/tree/sqlalchemy
 
 ## Requisições no Insomnia
 
