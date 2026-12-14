@@ -60,11 +60,6 @@ class CursosDaInstituicaoResource(_CursoResource):
 class CursoDaInstituicaoResource(_CursoResource):
     def put(self, id_instituicao, id_vinculo):
         try:
-            logger.info(
-                "Atualizando vínculo %s da instituição %s",
-                id_vinculo,
-                id_instituicao,
-            )
             curso = self.service.atualizar_curso(
                 id_instituicao,
                 id_vinculo,
@@ -84,6 +79,11 @@ class CursoDaInstituicaoResource(_CursoResource):
 
         if curso is None:
             return {"erro": "Curso não encontrado para esta instituição"}, 404
+        logger.info(
+            "Vínculo %s da instituição %s atualizado com sucesso",
+            id_vinculo,
+            id_instituicao,
+        )
         return curso, 200
 
     def delete(self, id_instituicao, id_vinculo):

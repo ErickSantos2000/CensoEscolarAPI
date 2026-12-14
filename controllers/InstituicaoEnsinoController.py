@@ -87,7 +87,6 @@ class InstituicaoResource(Resource):
 
     def put(self, id):
         try:
-            logger.info("Atualizando instituição de ensino de id %s", id)
             resposta = self.service.update(id, request.get_json())
         except ValidationError as err:
             logger.warning(
@@ -113,6 +112,7 @@ class InstituicaoResource(Resource):
 
         if resposta is None:
             return {"erro": "Instituição não encontrada"}, 404
+        logger.info("Instituição de ensino de id %s atualizada com sucesso", id)
         return resposta, 200
 
     def delete(self, id):
