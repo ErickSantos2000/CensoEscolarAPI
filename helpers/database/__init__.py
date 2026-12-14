@@ -29,23 +29,23 @@ app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 
-def get_conn():
-    if "db" not in g:
-        # Mantém a conexão usada pelos repositories ainda não migrados para ORM.
-        g.db = psycopg.connect(
-            host=os.environ["DB_HOST"],
-            port=os.environ["DB_PORT"],
-            dbname=os.environ["DB_NAME"],
-            user=os.environ["DB_USER"],
-            password=os.environ["DB_PASSWORD"],
-            row_factory=dict_row,
-        )
-    return g.db
-
-
-
-@app.teardown_appcontext
-def close_conn(exception):
-    conn = g.pop("db", None)
-    if conn is not None:
-        conn.close()
+# def get_conn():
+#     if "db" not in g:
+#         # Mantém a conexão usada pelos repositories ainda não migrados para ORM.
+#         g.db = psycopg.connect(
+#             host=os.environ["DB_HOST"],
+#             port=os.environ["DB_PORT"],
+#             dbname=os.environ["DB_NAME"],
+#             user=os.environ["DB_USER"],
+#             password=os.environ["DB_PASSWORD"],
+#             row_factory=dict_row,
+#         )
+#     return g.db
+#
+#
+#
+# @app.teardown_appcontext
+# def close_conn(exception):
+#     conn = g.pop("db", None)
+#     if conn is not None:
+#         conn.close()
