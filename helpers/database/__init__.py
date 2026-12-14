@@ -9,21 +9,23 @@ from sqlalchemy.orm import DeclarativeBase
 
 from helpers.application import app
 
-
+# Define a classe Base que servirá de molde para
+#  todos os seus modelos tabelas mapeadas como classes Python
 class Base(DeclarativeBase):
     pass
 
-
+# Configuração do Flask-SQLAlchemy lado ORM
 app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
-    "postgresql+psycopg",
+# Monta a string de conexão de forma segura usando credenciais guardadas em variáveis de ambiente
+    "postgresql",
     username=os.environ.get("DB_USER"),
     password=os.environ.get("DB_PASSWORD"),
     host=os.environ.get("DB_HOST"),
-    port=int(os.environ["DB_PORT"]) if os.environ.get("DB_PORT") else None,
+    port=os.environ["DB_PORT"],
     database=os.environ.get("DB_NAME"),
 )
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# instancia o gerenciador do ORM e o vincula a aplicação Flask (app).
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 

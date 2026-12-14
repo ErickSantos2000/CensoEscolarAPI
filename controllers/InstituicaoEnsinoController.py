@@ -1,11 +1,13 @@
 from flask import current_app, request
 from flask_restful import Resource
 from marshmallow import ValidationError
-from psycopg.errors import UniqueViolation
 from sqlalchemy.exc import SQLAlchemyError as DatabaseError
 
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
+
+MSG_CONEXAO = {"mensagem": "Problema ao estabelecer a conexão"}
+MSG_NAO_ENCONTRADA = {"erro": "Instituição não encontrada"}
 
 
 class InstituicoesResource(Resource):
@@ -35,30 +37,21 @@ class InstituicoesResource(Resource):
             return resposta, 200
         except DatabaseError:
             current_app.logger.exception("Erro ao listar instituições de ensino")
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            return MSG_CONEXAO, 500
 
     def post(self):
         try:
             current_app.logger.info("Cadastrando instituição de ensino")
             resposta = self.service.create(request.get_json())
+            return resposta, 201
         except ValidationError as err:
             return {
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
-        except DatabaseError as err:
-            if isinstance(err.orig, UniqueViolation):
-                current_app.logger.warning(
-                    "Tentativa de cadastrar instituição com código de entidade duplicado"
-                )
-                return {"erro": "Já existe uma instituição com esse código de entidade"}, 409
-            current_app.logger.exception("Erro de integridade ao cadastrar instituição")
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
         except DatabaseError:
             current_app.logger.exception("Erro ao cadastrar instituição de ensino")
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
-
-        return resposta, 201
+            return MSG_CONEXAO, 500
 
 
 class InstituicaoResource(Resource):
@@ -71,10 +64,10 @@ class InstituicaoResource(Resource):
             resposta = self.service.get_by_id(id)
         except DatabaseError:
             current_app.logger.exception("Erro ao consultar instituição de ensino")
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            return MSG_CONEXAO, 500
 
         if resposta is None:
-            return "instituição não encontrada", 404
+            return MSG_NAO_ENCONTRADA, 404
         return resposta, 200
 
     def put(self, id):
@@ -86,20 +79,12 @@ class InstituicaoResource(Resource):
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
-        except DatabaseError as err:
-            if isinstance(err.orig, UniqueViolation):
-                current_app.logger.warning(
-                    "Tentativa de atualizar instituição para código de entidade duplicado"
-                )
-                return {"erro": "Já existe uma instituição com esse código de entidade"}, 409
-            current_app.logger.exception("Erro de integridade ao atualizar instituição")
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
         except DatabaseError:
             current_app.logger.exception("Erro ao atualizar instituição de ensino")
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            return MSG_CONEXAO, 500
 
         if resposta is None:
-            return {"erro": "Instituição não encontrada"}, 404
+            return MSG_NAO_ENCONTRADA, 404
         return resposta, 200
 
     def delete(self, id):
@@ -108,8 +93,8 @@ class InstituicaoResource(Resource):
             resposta = self.service.delete(id)
         except DatabaseError:
             current_app.logger.exception("Erro ao remover instituição de ensino")
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            return MSG_CONEXAO, 500
 
         if resposta is None:
-            return {"erro": "Instituição não encontrada"}, 404
+            return MSG_NAO_ENCONTRADA, 404
         return resposta, 200
