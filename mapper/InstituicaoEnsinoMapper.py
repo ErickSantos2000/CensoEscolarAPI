@@ -23,6 +23,13 @@ class InstituicaoEnsinoMapper:
             qt_mat_prof=row["qt_mat_prof"],
             qt_mat_eja=row["qt_mat_eja"],
             qt_mat_esp=row["qt_mat_esp"],
+            in_internet=row.get("in_internet", False),
+            in_biblioteca=row.get("in_biblioteca", False),
+            in_lab_informatica=row.get("in_lab_informatica", False),
+            in_quadra=row.get("in_quadra", False),
+            in_acessibilidade=row.get("in_acessibilidade", False),
+            in_agua_potavel=row.get("in_agua_potavel", False),
+            in_esgoto=row.get("in_esgoto", False),
             created=row["created"],
             ativo=row["ativo"]
         )

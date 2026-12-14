@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CHAR, DateTime, Integer, Text, func
+from sqlalchemy import Boolean, CHAR, DateTime, Integer, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from helpers.database import db
@@ -25,6 +25,27 @@ class InstituicaoEnsino(db.Model):
     qt_mat_prof: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     qt_mat_eja: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     qt_mat_esp: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    in_internet: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    in_biblioteca: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    in_lab_informatica: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    in_quadra: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    in_acessibilidade: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    in_agua_potavel: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    in_esgoto: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     created: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.current_timestamp()
     )

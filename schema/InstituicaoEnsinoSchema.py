@@ -77,6 +77,14 @@ class InstituicaoEnsinoSchema(Schema):
         validate=validate.Range(min=0)
     )
 
+    in_internet = fields.Bool()
+    in_biblioteca = fields.Bool()
+    in_lab_informatica = fields.Bool()
+    in_quadra = fields.Bool()
+    in_acessibilidade = fields.Bool()
+    in_agua_potavel = fields.Bool()
+    in_esgoto = fields.Bool()
+
     ativo = fields.Int(
         required=True,
         validate=validate.Range(min=0)

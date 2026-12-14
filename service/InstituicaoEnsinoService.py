@@ -10,6 +10,10 @@ class InstituicaoEnsinoService:
         self.instituicoes_schema = InstituicaoEnsinoSchema()
         self.repository = InstituicaoEnsinoRepository()
 
+    # RF03: encaminha ao repository a consulta dos indicadores agregados por UF.
+    def get_indicadores_por_uf(self, co_uf):
+        return self.repository.get_indicadores_por_uf(co_uf)
+
     def get_all(self, pagina, limite):
         offset = (pagina - 1) * limite
 

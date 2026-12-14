@@ -116,3 +116,30 @@ class InstituicaoResource(Resource):
         if resposta is None:
             return {"erro": "Instituição não encontrada"}, 404
         return resposta, 200
+
+
+class InstituicoesIndicadoresResource(Resource):
+    def __init__(self):
+        self.service = InstituicaoEnsinoService()
+
+    # RF03: valida a UF e disponibiliza a contagem dos indicadores de infraestrutura.
+    def get(self):
+        valor_co_uf = request.args.get("co_uf")
+        try:
+            co_uf = int(valor_co_uf)
+        except (TypeError, ValueError):
+            return {"erro": "O parâmetro co_uf é obrigatório e deve ser numérico"}, 400
+
+        if co_uf <= 0:
+            return {"erro": "O parâmetro co_uf deve ser maior que zero"}, 400
+
+        try:
+            current_app.logger.info(
+                "Consultando indicadores de infraestrutura da UF %s",
+                co_uf,
+            )
+            resposta = self.service.get_indicadores_por_uf(co_uf)
+            return resposta, 200
+        except DatabaseError:
+            current_app.logger.exception("Erro ao consultar indicadores por UF")
+            return {"mensagem": "Problema ao estabelecer a conexão"}, 500

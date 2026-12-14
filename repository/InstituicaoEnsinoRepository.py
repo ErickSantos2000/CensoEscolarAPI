@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from helpers.database import db
@@ -8,11 +8,37 @@ from models.InstituicaoEnsino import InstituicaoEnsino
 CAMPOS_EDITAVEIS = (
     "no_entidade", "co_entidade", "no_uf", "sg_uf", "co_uf", "no_municipio",
     "co_municipio", "nu_ano_censo", "qt_mat_bas", "qt_mat_inf", "qt_mat_fund",
-    "qt_mat_med", "qt_mat_prof", "qt_mat_eja", "qt_mat_esp"
+    "qt_mat_med", "qt_mat_prof", "qt_mat_eja", "qt_mat_esp", "in_internet",
+    "in_biblioteca", "in_lab_informatica", "in_quadra", "in_acessibilidade",
+    "in_agua_potavel", "in_esgoto"
 )
 
 
 class InstituicaoEnsinoRepository:
+
+    # RF03: conta instituições ativas e seus indicadores consolidados por UF.
+    def get_indicadores_por_uf(self, co_uf):
+        indicadores = {
+            "qt_internet": InstituicaoEnsino.in_internet,
+            "qt_biblioteca": InstituicaoEnsino.in_biblioteca,
+            "qt_lab_informatica": InstituicaoEnsino.in_lab_informatica,
+            "qt_quadra": InstituicaoEnsino.in_quadra,
+            "qt_acessibilidade": InstituicaoEnsino.in_acessibilidade,
+            "qt_agua_potavel": InstituicaoEnsino.in_agua_potavel,
+            "qt_esgoto": InstituicaoEnsino.in_esgoto,
+        }
+        colunas = [
+            func.count(InstituicaoEnsino.id).label("qt_instituicao_ensino"),
+            *[
+                func.count(case((campo.is_(True), 1))).label(nome)
+                for nome, campo in indicadores.items()
+            ],
+        ]
+        stmt = select(*colunas).where(
+            InstituicaoEnsino.co_uf == co_uf,
+            InstituicaoEnsino.ativo == 1,
+        )
+        return dict(db.session.execute(stmt).mappings().one())
 
     def get_all_instituicoes(self, limit, offset):
         stmt = (
@@ -59,7 +85,8 @@ class InstituicaoEnsinoRepository:
                 return None
 
             for campo in CAMPOS_EDITAVEIS:
-                setattr(instituicao, campo, data[campo])
+                if campo in data:
+                    setattr(instituicao, campo, data[campo])
 
             db.session.commit()
             return instituicao
