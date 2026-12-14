@@ -1,8 +1,9 @@
-from flask import current_app, request
+from flask import request
 from flask_restful import Resource
 from marshmallow import ValidationError
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError as DatabaseError
 
+from helpers.logger import logger
 from schema.PaginacaoSchema import PaginacaoSchema
 from service.InstituicaoEnsinoService import InstituicaoEnsinoService
 
@@ -23,13 +24,14 @@ class InstituicoesResource(Resource):
         try:
             parametros = self.paginacao_schema.load(request.args.to_dict())
         except ValidationError as err:
+            logger.warning("Parâmetros de paginação inválidos: %s", err.messages)
             return {
                 "erro": "Parâmetros de paginação inválidos",
                 "campos": err.messages,
             }, 400
 
         try:
-            current_app.logger.info(
+            logger.info(
                 "Listando instituições de ensino: página %s, limite %s",
                 parametros["pagina"],
                 parametros["limite"],
@@ -40,28 +42,30 @@ class InstituicoesResource(Resource):
             )
             return resposta, 200
         except DatabaseError:
-            current_app.logger.exception("Erro ao listar instituições de ensino")
+            logger.exception("Erro ao listar instituições de ensino")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
     def post(self):
         try:
-            current_app.logger.info("Cadastrando instituição de ensino")
+            logger.info("Cadastrando instituição de ensino")
             resposta = self.service.create(request.get_json())
             return resposta, 201
         except ValidationError as err:
+            logger.warning("Dados inválidos ao cadastrar instituição: %s", err.messages)
             return {
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
         except IntegrityError as err:
             if _is_unique_violation(err):
+                logger.warning("Conflito de código ao cadastrar instituição")
                 return {
                     "erro": "Já existe uma instituição de ensino com esse código de entidade"
                 }, 409
-            current_app.logger.exception("Erro ao cadastrar instituição de ensino")
+            logger.exception("Erro ao cadastrar instituição de ensino")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
         except DatabaseError:
-            current_app.logger.exception("Erro ao cadastrar instituição de ensino")
+            logger.exception("Erro ao cadastrar instituição de ensino")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
 
@@ -71,10 +75,10 @@ class InstituicaoResource(Resource):
 
     def get(self, id):
         try:
-            current_app.logger.info("Consultando instituição de ensino de id %s", id)
+            logger.info("Consultando instituição de ensino de id %s", id)
             resposta = self.service.get_by_id(id)
         except DatabaseError:
-            current_app.logger.exception("Erro ao consultar instituição de ensino")
+            logger.exception("Erro ao consultar instituição de ensino")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
         if resposta is None:
@@ -83,22 +87,28 @@ class InstituicaoResource(Resource):
 
     def put(self, id):
         try:
-            current_app.logger.info("Atualizando instituição de ensino de id %s", id)
+            logger.info("Atualizando instituição de ensino de id %s", id)
             resposta = self.service.update(id, request.get_json())
         except ValidationError as err:
+            logger.warning(
+                "Dados inválidos ao atualizar instituição %s: %s",
+                id,
+                err.messages,
+            )
             return {
                 "erro": "Dados inválidos",
                 "campos": err.messages,
             }, 400
         except IntegrityError as err:
             if _is_unique_violation(err):
+                logger.warning("Conflito de código ao atualizar instituição %s", id)
                 return {
                     "erro": "Já existe uma instituição de ensino com esse código de entidade"
                 }, 409
-            current_app.logger.exception("Erro ao atualizar instituição de ensino")
+            logger.exception("Erro ao atualizar instituição de ensino")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
         except DatabaseError:
-            current_app.logger.exception("Erro ao atualizar instituição de ensino")
+            logger.exception("Erro ao atualizar instituição de ensino")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
         if resposta is None:
@@ -107,10 +117,10 @@ class InstituicaoResource(Resource):
 
     def delete(self, id):
         try:
-            current_app.logger.info("Removendo instituição de ensino de id %s", id)
+            logger.info("Removendo instituição de ensino de id %s", id)
             resposta = self.service.delete(id)
         except DatabaseError:
-            current_app.logger.exception("Erro ao remover instituição de ensino")
+            logger.exception("Erro ao remover instituição de ensino")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
         if resposta is None:
@@ -128,18 +138,20 @@ class InstituicoesIndicadoresResource(Resource):
         try:
             co_uf = int(valor_co_uf)
         except (TypeError, ValueError):
+            logger.warning("Parâmetro co_uf ausente ou não numérico")
             return {"erro": "O parâmetro co_uf é obrigatório e deve ser numérico"}, 400
 
         if co_uf <= 0:
+            logger.warning("Parâmetro co_uf deve ser maior que zero: %s", co_uf)
             return {"erro": "O parâmetro co_uf deve ser maior que zero"}, 400
 
         try:
-            current_app.logger.info(
+            logger.info(
                 "Consultando indicadores de infraestrutura da UF %s",
                 co_uf,
             )
             resposta = self.service.get_indicadores_por_uf(co_uf)
             return resposta, 200
         except DatabaseError:
-            current_app.logger.exception("Erro ao consultar indicadores por UF")
+            logger.exception("Erro ao consultar indicadores por UF")
             return {"mensagem": "Problema ao estabelecer a conexão"}, 500
